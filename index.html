@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Санта знает, что тебе нужно 🎄</title>
+<style>
+  :root{
+    --bg1:#0f2a22; --bg2:#173d31;
+    --card:#fffaf2; --ink:#2b2420; --muted:#7c6f66;
+    --red:#b3261e; --red-soft:#fbe9e6; --green:#1f5c46; --green-soft:#e5f0ea;
+    --gold:#c9a24a; --line:#eadfce;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+       background:radial-gradient(120% 80% at 50% 0%,var(--bg2),var(--bg1));
+       min-height:100vh;display:flex;justify-content:center;padding:28px 16px 40px;line-height:1.5;overflow-x:hidden}
+  .wrap{width:100%;max-width:460px;position:relative;z-index:2}
+
+  /* снег */
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .flake{position:absolute;top:-10px;color:#fff;opacity:.8;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(30px) rotate(200deg)}}
+
+  /* гирлянда */
+  .lights{display:flex;justify-content:space-between;padding:0 10px;margin-bottom:-8px;position:relative;z-index:3}
+  .lights i{width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:blink 1.6s infinite}
+  .lights i:nth-child(4n+1){background:#ff5a4e;animation-delay:0s}
+  .lights i:nth-child(4n+2){background:#ffd166;animation-delay:.4s}
+  .lights i:nth-child(4n+3){background:#6fd6a8;animation-delay:.8s}
+  .lights i:nth-child(4n+4){background:#7fb7ff;animation-delay:1.2s}
+  @keyframes blink{0%,100%{opacity:1;box-shadow:0 0 10px currentColor}50%{opacity:.35}}
+
+  .card{background:var(--card);border-radius:22px;padding:30px 22px 24px;
+        box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:6px solid var(--red);position:relative;
+        animation:pop .35s ease}
+  @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:10px;font-weight:600}
+  h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.22}
+  h1{font-size:29px;margin-bottom:14px}
+  h2{font-size:21px;margin-bottom:6px}
+  .hint{font-size:14px;color:var(--muted);margin-bottom:16px;min-height:1px}
+  p{color:var(--muted);margin-bottom:14px}
+  p b{color:var(--ink)}
+  .checklist{list-style:none;margin:4px 0 16px}
+  .checklist li{padding:4px 0;color:var(--ink)}
+  .stamp{display:inline-block;border:2px solid var(--green);color:var(--green);border-radius:8px;
+         padding:4px 10px;font-weight:700;letter-spacing:.06em;transform:rotate(-4deg);margin:4px 0 16px;font-size:14px}
+
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:16.5px;cursor:pointer;
+       background:var(--red);color:#fff;margin-top:8px;font-family:inherit;font-weight:600;
+       box-shadow:0 6px 0 #7e1a15;transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 #7e1a15}
+  .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green);box-shadow:none;font-weight:500}
+
+  .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);
+       border-radius:14px;padding:13px 14px;margin-bottom:10px;font-size:15.5px;color:var(--ink);cursor:pointer;
+       font-family:inherit;transition:all .15s}
+  .opt .e{font-size:22px;flex:0 0 28px;text-align:center}
+  .opt:hover{border-color:var(--green);background:var(--green-soft)}
+  .opt.picked{border-color:var(--red);background:var(--red-soft);transform:scale(.98)}
+
+  .bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .35s}
+  .step{font-size:13px;color:var(--muted);margin-bottom:14px;display:flex;justify-content:space-between}
+
+  /* подарок */
+  .gift{font-size:96px;text-align:center;cursor:pointer;user-select:none;animation:wiggle 1.2s infinite;margin:8px 0}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+  .gift.open{animation:burst .5s forwards}
+  @keyframes burst{to{transform:scale(1.6);opacity:0}}
+
+  .emoji{font-size:50px;margin-bottom:6px}
+  .item{display:block;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;
+        padding:14px 16px;margin-bottom:10px;background:#fff;transition:border-color .15s}
+  .item:hover{border-color:var(--green)}
+  .item b{display:block;font-weight:600;margin-bottom:2px}
+  .item span{font-size:14px;color:var(--muted)}
+  .item em{font-style:normal;font-size:13px;color:var(--green);display:block;margin-top:6px;font-weight:600}
+  .section{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+  .tip{background:var(--green-soft);border-radius:14px;padding:14px 16px;font-size:14.5px;margin:12px 0 6px;color:var(--ink)}
+  .tip.red{background:var(--red-soft)}
+  .hidden{display:none}
+  .foot{text-align:center;font-size:13px;color:rgba(255,255,255,.7);margin-top:18px}
+
+  /* конфетти */
+  .confetti{position:fixed;top:-10px;width:8px;height:12px;z-index:5;pointer-events:none;animation:conf 2.4s ease-in forwards}
+  @keyframes conf{to{transform:translateY(105vh) rotate(720deg);opacity:.2}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+
+<div class="wrap">
+  <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <!-- Начало -->
+  <div class="card" id="start">
+    <div class="eyebrow">Срочное письмо с Северного полюса</div>
+    <h1>Хо-хо-хо! 🎅</h1>
+    <p>Санта получил твоё письмо и всё проверил. Эльфы подтверждают:</p>
+    <ul class="checklist">
+      <li>✅ Двухлетка жива и здорова</li>
+      <li>✅ Муж чаще накормлен, чем голоден</li>
+      <li>✅ Дом скорее чист, чем грязен</li>
+      <li>✅ До конца декабря ещё есть время на себя</li>
+    </ul>
+    <div class="stamp">ОДОБРЕНО: В СПИСКЕ ХОРОШИХ</div>
+    <p>Твой подарок: <b>подарочная карта Indigo и время только для себя</b>. Недалеко от дома, без списков дел, без «мама, дай!» и без «а что у нас на ужин?».</p>
+    <p>Эльфы составили для тебя небольшой опрос. Отвечай честно, Санта всё равно узнает 😉</p>
+    <button class="btn" onclick="begin()">Поехали! 🛷</button>
+  </div>
+
+  <!-- Вопросы -->
+  <div class="card hidden" id="quiz">
+    <div class="bar"><i id="bar"></i></div>
+    <div class="step"><span id="step"></span><span id="stepIcon">🎄</span></div>
+    <h2 id="q"></h2>
+    <div class="hint" id="hint"></div>
+    <div id="opts"></div>
+  </div>
+
+  <!-- Перед результатом -->
+  <div class="card hidden" id="reveal" style="text-align:center">
+    <div class="eyebrow">Эльфы закончили совещание</div>
+    <h2 style="margin-bottom:4px">Твой подарок готов!</h2>
+    <p>Нажми, чтобы открыть</p>
+    <div class="gift" id="gift" onclick="openGift()">🎁</div>
+  </div>
+
+  <!-- Результат -->
+  <div class="card hidden" id="result">
+    <div class="emoji" id="r-emoji"></div>
+    <div class="eyebrow" id="r-eyebrow">Санта советует</div>
+    <h1 id="r-title"></h1>
+    <p id="r-text"></p>
+    <div id="r-items"></div>
+    <div id="r-extra"></div>
+    <div class="tip" id="r-tip"></div>
+    <div class="tip red">☕ План на идеальный выход: в Indigo в Метротауне прямо внутри магазина есть кофейня Good Earth. Возьми кофе, не торопись и не отвечай на сообщения «где лежат носки». Сегодня ты в отпуске.</div>
+    <button class="btn ghost" style="margin-top:16px" onclick="restart()">Пройти ещё раз 🔄</button>
+  </div>
+
+  <div class="foot">С любовью, твой Тайный Санта ❄️</div>
+</div>
+
+<script>
+/* ---------- ссылки ---------- */
+const S = q => "https://www.indigo.ca/en-ca/search?q=" + encodeURIComponent(q);
+
+/* ---------- ВОПРОСЫ ---------- */
+/* Этап 1: куда тянет — книги, дом и уют, игры и творчество */
+const ROUTER = [
+  { q:"Свободный час. Малыш спит, муж накормлен, телефон молчит. Что делаешь?",
+    hint:"Да, такое бывает. Говорят.",
+    a:[
+      ["📚","Открываю книгу и исчезаю для мира",{books:2}],
+      ["🕯️","Свеча, плед, чай. Никого не трогать",{home:2}],
+      ["🧩","Достаю пазл или что-то, где нужны руки",{play:2}],
+      ["😴","Лежу и смотрю в потолок. Наслаждаюсь тишиной",{home:1,books:1}]
+    ]},
+  { q:"Идеальный зимний вечер выглядит так:",
+    a:[
+      ["🔥","Камин, книга и ни одного звука",{books:2}],
+      ["✨","Украшаю дом, пока все спят",{home:2}],
+      ["🎲","Настолка с семьёй, и я всех обыгрываю",{play:2}],
+      ["🧶","Мастерю что-нибудь своими руками",{play:1,home:1}]
+    ]},
+  { q:"Ты заходишь в Indigo. Ноги сами несут тебя…",
+    hint:"Без раздумий, первое, что пришло в голову",
+    a:[
+      ["🆕","К столу с новинками и бестселлерами",{books:2}],
+      ["🏡","В отдел для дома: свечи, кружки, пледы",{home:2}],
+      ["🎯","К играм, пазлам и всему яркому",{play:2}],
+      ["📒","К блокнотам и ежедневникам. Не могу пройти мимо",{home:1,books:1}],
+      ["🚶‍♀️","Никуда конкретно. Просто брожу, трогаю всё подряд и никуда не спешу",{books:1,home:1,play:1}]
+    ]}
+];
+
+/* Этап 2: ветки */
+const BRANCH = {
+  books:[
+    { q:"Что хочется почитать?",
+      hint:"Выдуманное или настоящее, тут всё можно",
+      a:[
+        ["💘","Любовь, флирт, «ну поцелуйтесь уже!»",{romance:2}],
+        ["🔪","Тайны, ложь и неожиданная развязка",{thriller:2}],
+        ["🕰️","Большая жизнь, семья, история, слёзы",{saga:2}],
+        ["🐉","Драконы, магия, другие миры",{fantasy:2}],
+        ["☕","Уютный детектив, где все пьют чай",{cozy:2}],
+        ["🌱","Про жизнь, привычки и про себя",{self:2}],
+        ["💼","Про деньги, карьеру и как договариваться",{business:2}],
+        ["🔬","Наука простым языком: мозг, природа, космос",{science:2}],
+        ["🎙️","Настоящие истории настоящих людей",{memoir:2}]
+      ]},
+    { q:"Какое послевкусие тебе нужно?",
+      a:[
+        ["😌","Выдохнуть и ни о чём не думать",{romance:1,cozy:1}],
+        ["🚪","Переключиться. Побыть кем-то, кроме мамы и жены",{fantasy:1,thriller:1}],
+        ["💓","Чтобы сердце колотилось",{thriller:1,fantasy:1}],
+        ["🥲","Красиво поплакать",{saga:2}],
+        ["🧠","Узнать что-то новое. Напомнить себе, что мозг работает не только на расписание дневного сна",{science:1,business:1}],
+        ["✨","Вдохновиться чужой историей",{memoir:1,saga:1}],
+        ["🤔","Подумать, чего хочу я сама",{self:1,memoir:1}]
+      ]},
+    { q:"Кто (или что) в центре книги?",
+      a:[
+        ["💪","Женщина, которая всё тянет и не ломается",{saga:1,self:1}],
+        ["😏","Умная, острая на язык, с характером",{romance:1,cozy:1}],
+        ["🕵️","Та, которая знает больше, чем говорит",{thriller:2}],
+        ["⚔️","Та, у которой есть дракон. Или меч. Лучше оба",{fantasy:2}],
+        ["👩‍💼","Реальный человек с реальной историей",{memoir:2}],
+        ["💡","Мне не нужны герои, мне нужны идеи и факты",{science:1,business:1}],
+        ["🪞","Главная героиня тут я",{self:1,business:1}],
+        ["😂","Неважно кто, лишь бы было смешно",{cozy:1,romance:1,science:1}]
+      ]},
+    { q:"Сколько времени у тебя будет на книгу?",
+      hint:"Честно. Санта знает про дневной сон и стирку",
+      a:[
+        ["🌙","По 10 минут перед сном, пока глаза не закроются",{cozy:1,self:1},"short"],
+        ["⚡","Проглочу за выходные, если меня не тронут",{thriller:1,romance:1},"weekend"],
+        ["🎄","Толстый том на все праздники",{fantasy:1,saga:1},"long"]
+      ]}
+  ],
+  home:[
+    { q:"Выбери обои для своей мечты:",
+      a:[
+        ["🤍","Светлое дерево, лён и тишина",{},"minimal"],
+        ["🌸","Цветы, винтаж, бабушкин сад",{},"floral"],
+        ["🕯️","Тёмный уют: бархат, свечи, старые книги",{},"dark"],
+        ["🎄","Ёлка круглый год: красное, золото, огоньки",{},"festive"]
+      ]},
+    { q:"Что сделает твой вечер лучше?",
+      a:[
+        ["🕯️","Мягкий свет и красивый запах",{light:2}],
+        ["☕","Что-то тёплое в руках",{warm:2}],
+        ["✍️","Красивая бумага и хорошая ручка",{paper:2}],
+        ["🍪","Что-то вкусное, желательно не детское",{taste:2}]
+      ]},
+    { q:"Что тебя больше всего раздражает зимой?",
+      a:[
+        ["🥶","Холодные ноги. Вечно",{warm:1}],
+        ["🌑","Темнота в четыре часа дня",{light:1}],
+        ["🌀","Бардак в голове и сто дел сразу",{paper:1}],
+        ["🫖","Один и тот же скучный чай",{taste:1}]
+      ]}
+  ],
+  play:[
+    { q:"С кем ты будешь этим заниматься?",
+      a:[
+        ["🙋‍♀️","Одна. Это МОЁ время",{build:1,craft:1}],
+        ["💑","С мужем, вечером, когда малыш уснёт",{duo:2}],
+        ["🎄","С роднёй и гостями на праздниках",{family:2}],
+        ["👯‍♀️","С подругами, громко и весело",{party:2}]
+      ]},
+    { q:"Что тебе больше по душе?",
+      a:[
+        ["🧩","Собирать деталь за деталью",{build:2}],
+        ["🏆","Играть и побеждать",{duo:1,family:1}],
+        ["🎨","Творить что-то своё",{craft:2}],
+        ["😂","Хохотать до слёз",{party:1,family:1}]
+      ]},
+    { q:"Насколько ты азартна?",
+      a:[
+        ["😇","Поддаюсь, лишь бы всем было весело",{family:1}],
+        ["😈","Играю на победу. Даже против мужа. Особенно против мужа",{duo:1}],
+        ["🧘‍♀️","Мне важен процесс, а не результат",{build:1,craft:1}],
+        ["📣","Чем громче, тем лучше",{party:1}]
+      ]}
+  ]
+};
+
+/* ---------- РЕЗУЛЬТАТЫ ---------- */
+const BOOK_EXTRA = {
+  short:"Совет эльфов: при таком режиме чтения возьми лёгкую книгу и <b>фонарик для чтения</b>, чтобы читать и никого не будить.",
+  weekend:"Совет эльфов: объяви домашним «выходные на чтение». Возьми ещё и <b>красивую закладку</b>, это тоже часть ритуала.",
+  long:"Совет эльфов: толстой книге нужен <b>чехол для книги</b>, а тебе тёплые носки для чтения. Праздники будут длинными (в хорошем смысле)."
+};
+const BOOK_ADDONS = [
+  {name:"Фонарик для чтения",q:"book light"},
+  {name:"Закладки",q:"bookmark"},
+  {name:"Чехол для книги",q:"book sleeve"}
+];
+
+const RESULTS = {
+  /* книги */
+  romance:{emoji:"💘",title:"Романтика под ёлкой",
+    text:"Тебе нужна книга, от которой глупо улыбаешься, а муж спрашивает: «Ты чего?» Красиво, легко и с хорошим концом.",
+    items:[
+      {name:"Emily Henry",note:"Умные романтические комедии. Остроумные диалоги и бабочки в животе.",q:"Emily Henry"},
+      {name:"Carley Fortune",note:"Канадская писательница: летние озёра, первая любовь, всё очень красиво.",q:"Carley Fortune"},
+      {name:"Abby Jimenez",note:"Смешно и трогательно одновременно. Носовые платки держи рядом.",q:"Abby Jimenez"}],
+    tip:"🎁 Ищи полку с акцией «вторая книга за полцены». Романы часто там, и на карту выходит две книги вместо одной."},
+  thriller:{emoji:"🔪",title:"Детектив до двух ночи",
+    text:"Тебе нужна книга, после которой ты подозреваешь соседей, мужа и кота. Главное правило: не начинай читать в 11 вечера. (Начнёшь.)",
+    items:[
+      {name:"Freida McFadden",note:"Королева неожиданных развязок. «Ещё одна глава» превращается в «уже светает».",q:"Freida McFadden"},
+      {name:"Shari Lapena",note:"Канадка. Тревожные истории о соседях и семьях. Очень затягивает.",q:"Shari Lapena"},
+      {name:"Riley Sager",note:"Атмосферно и жутковато, но без лишней жестокости.",q:"Riley Sager"}],
+    tip:"🎁 Триллеры часто выходят в мягкой обложке: дешевле, и можно взять сразу две."},
+  saga:{emoji:"🕰️",title:"Большая история",
+    text:"Тебе нужна книга, после которой хочется позвонить маме и обнять своих. Сильные героини, длинная жизнь, слёзы в правильных местах.",
+    items:[
+      {name:"Kristin Hannah",note:"Истории о женщинах, которые выдерживают всё. Готовь платочки.",q:"Kristin Hannah"},
+      {name:"Taylor Jenkins Reid",note:"Яркие судьбы и тайны, от которых невозможно оторваться.",q:"Taylor Jenkins Reid"},
+      {name:"Lessons in Chemistry",note:"Бонни Гармус: умная, смешная, про женщину, которая не сдаётся.",q:"Lessons in Chemistry"}],
+    tip:"🎁 Загляни в раздел книг в мягкой обложке: у известных романов почти всегда есть дешёвое издание."},
+  fantasy:{emoji:"🐉",title:"Побег в другой мир",
+    text:"Тебе не нужна реальность, у тебя её и так хватает. Тебе нужны драконы, магия и героиня, которой не надо собирать детей в садик.",
+    items:[
+      {name:"Fourth Wing",note:"Ребекка Яррос: академия драконьих всадников, романтика и сплошной азарт.",q:"Fourth Wing"},
+      {name:"Sarah J. Maas",note:"Феи, интриги и страсть. Целые серии, хватит на всю зиму.",q:"Sarah J. Maas"},
+      {name:"Legends & Lattes",note:"Уютное фэнтези: орчиха открывает кофейню. Тепло, смешно и без ужасов.",q:"Legends and Lattes"}],
+    tip:"🎁 Первую книгу серии часто продают со скидкой. Начни с неё: если понравится, у тебя есть повод вернуться."},
+  cozy:{emoji:"☕",title:"Уютный детектив",
+    text:"Тебе нужно убийство, но уютное. С чаем, деревней и умными старушками. Читать в пледе, по главе за вечер.",
+    items:[
+      {name:"Louise Penny",note:"Канадская деревня Три Сосны, инспектор Гамаш и самая уютная атмосфера в жанре.",q:"Louise Penny"},
+      {name:"The Thursday Murder Club",note:"Ричард Осман: пенсионеры расследуют убийства. Очень смешно.",q:"Thursday Murder Club"},
+      {name:"Irregular Witches",note:"Сангу Манданна: уютная история про ведьму, дом и найденную семью.",q:"Very Secret Society of Irregular Witches"}],
+    tip:"🎁 Это серии, так что если зацепит, у тебя уже есть список подарков на следующий праздник 😉"},
+  self:{emoji:"🌱",title:"Время для себя",
+    text:"Ты так долго заботилась обо всех, что пора спросить: а чего хочу я? Тебе нужна книга, после которой становится легче.",
+    items:[
+      {name:"The Let Them Theory",note:"Мел Роббинс о том, как перестать тащить на себе чужие ожидания.",q:"The Let Them Theory"},
+      {name:"Atomic Habits",note:"Как менять жизнь маленькими шагами. Идеально к Новому году.",q:"Atomic Habits"},
+      {name:"Дневник с вопросами",note:"Пара минут в день, чтобы услышать себя.",q:"guided journal"}],
+    tip:"🎁 Сначала полистай книгу в магазине. Такие книги выбирают по ощущению, а не по обложке."},
+  business:{emoji:"💼",title:"Деловая женщина",
+    text:"Дома ты и так управляешь целой компанией: логистика, бюджет, переговоры с маленькими людьми. Пора прочитать, как это делают профессионалы (спойлер: ты справляешься не хуже).",
+    items:[
+      {name:"The Psychology of Money",note:"Морган Хаузел: короткие главы о том, почему мы так странно обращаемся с деньгами.",q:"The Psychology of Money"},
+      {name:"Never Split the Difference",note:"Крис Восс, бывший переговорщик ФБР. Пригодится и на работе, и с двухлеткой перед сном.",q:"Never Split the Difference"},
+      {name:"Adam Grant",note:"Психолог пишет о работе, мотивации и о том, как расти. Читается легко.",q:"Adam Grant"}],
+    tip:"🎁 Нон-фикшн в мягкой обложке заметно дешевле твёрдой. Содержание то же самое."},
+  science:{emoji:"🔬",title:"Наука под ёлкой",
+    text:"Тебе нужна книга, после которой за ужином говоришь: «А вы знали, что…» Мозг скажет спасибо, что его наконец заняли чем-то, кроме списка покупок.",
+    items:[
+      {name:"Mary Roach",note:"Самая смешная научная писательница. Тела, космос, еда, всё с юмором.",q:"Mary Roach"},
+      {name:"Braiding Sweetgrass",note:"Робин Уолл Киммерер: ботаника, природа и мудрость коренных народов. Очень красивая книга.",q:"Braiding Sweetgrass"},
+      {name:"Sapiens",note:"Юваль Ной Харари: вся история человечества в одной книге.",q:"Sapiens"}],
+    tip:"🎁 Загляни в раздел научно-популярных книг: там часто бывают скидки на прошлогодние хиты."},
+  memoir:{emoji:"🎙️",title:"Настоящие истории",
+    text:"Тебя не надо развлекать выдумками. Тебе интересны настоящие люди, которые прошли через что-то и рассказали об этом честно.",
+    items:[
+      {name:"Educated",note:"Тара Вестовер: девочка из закрытой семьи, которая ни разу не была в школе, а потом получила докторскую степень.",q:"Educated Tara Westover"},
+      {name:"Crying in H Mart",note:"Мишель Зонер о маме, еде и о том, как остаться собой. Трогательно до слёз.",q:"Crying in H Mart"},
+      {name:"Becoming",note:"Мишель Обама о детстве, семье и о том, как найти свой голос.",q:"Becoming Michelle Obama"}],
+    tip:"🎁 Мемуары почти всегда есть в мягкой обложке. Дешевле, и их удобно читать в кровати."},
+
+  /* дом */
+  light:{emoji:"🕯️",title:"Свет и аромат",
+    text:"Зимой темнеет в четыре, но у тебя дома будет светло и красиво пахнуть. Маленькая роскошь, которая работает каждый вечер.",
+    items:[
+      {name:"Ароматическая свеча",note:"Нюхай всё подряд, это обязательная часть программы.",q:"candle"},
+      {name:"Подсвечник",note:"Чтобы свеча стала украшением.",q:"candle holder"},
+      {name:"Гирлянда",note:"Тёплые огоньки на полку, и уже праздник.",q:"string lights"}],
+    tip:"🎁 Свечи часто продаются по акции «вторая со скидкой». Одну себе, одну… тоже себе."},
+  warm:{emoji:"🧦",title:"Тепло и мягко",
+    text:"Холодные ноги официально отменяются. Тебе нужно что-то мягкое, тёплое и только твоё. Мужу не давать.",
+    items:[
+      {name:"Тёплые носки",note:"Мелочь, которая меняет настроение сразу.",q:"cozy socks"},
+      {name:"Большая кружка",note:"Для чая, который наконец-то выпьешь горячим.",q:"mug"},
+      {name:"Плед",note:"Посмотри маленькие размеры, они дешевле и такие же мягкие.",q:"throw blanket"}],
+    tip:"🎁 После Рождества в отделе для дома бывает большая распродажа. Если не торопишься, загляни в «Sale»."},
+  paper:{emoji:"✍️",title:"Порядок в голове",
+    text:"У тебя в голове сто вкладок одновременно. Пора их закрыть: красивый ежедневник на 2027 и место, где у твоих планов тоже есть очередь.",
+    items:[
+      {name:"Ежедневник на 2027",note:"По неделям или по дням: выбери, как удобнее тебе.",q:"2027 planner"},
+      {name:"Красивый блокнот",note:"Для списков, идей и мечтаний.",q:"notebook"},
+      {name:"Набор ручек",note:"Хорошая ручка делает любые записи приятнее.",q:"pen set"}],
+    tip:"🎁 В январе ежедневники часто уценяют. Но в декабре выбор больше, так что решай сама."},
+  taste:{emoji:"🍪",title:"Вкусная пауза",
+    text:"Ты заслужила то, что не надо делить на троих. Что-то вкусное, красивое и исключительно для тебя.",
+    items:[
+      {name:"Чай в подарочной упаковке",note:"Найди вкус, который будет только твоим.",q:"tea"},
+      {name:"Кулинарная книга",note:"Для выпечки по выходным. Или просто листать с чаем.",q:"baking cookbook"},
+      {name:"Шоколад и сладости",note:"Ничего объяснять не нужно.",q:"chocolate"}],
+    tip:"🎁 Рядом с кассами обычно стоят сладкие мелочи. Это ловушка, но приятная."},
+
+  /* игры и творчество */
+  build:{emoji:"🧩",title:"Собрать по кусочкам",
+    text:"Медитация, только с картинкой. Ты сидишь, никто не трогает, а через неделю у тебя шедевр на столе.",
+    items:[
+      {name:"Пазл на 1000 деталей",note:"Выбери картинку, на которую не надоест смотреть.",q:"1000 piece puzzle"},
+      {name:"LEGO Botanicals",note:"Цветы, которые не вянут. Собирать очень приятно.",q:"LEGO Botanicals"},
+      {name:"Пазлы Ravensburger",note:"Классика: детали ровные, ничего не теряется.",q:"Ravensburger puzzle"}],
+    tip:"🎁 Маленькие наборы LEGO-цветов сильно дешевле больших и смотрятся так же мило."},
+  craft:{emoji:"🎨",title:"Творческая пауза",
+    text:"Твоей голове нужен отдых, а рукам занятие. Ничего полезного, только удовольствие от процесса.",
+    items:[
+      {name:"Раскраска для взрослых",note:"С хорошими карандашами это лучше любого успокоительного.",q:"adult colouring book"},
+      {name:"Набор для вязания",note:"Если давно хотелось попробовать, вот повод.",q:"crochet kit"},
+      {name:"Картина по номерам",note:"Почувствуй себя художницей без лишних нервов.",q:"paint by numbers"}],
+    tip:"🎁 Наборы для творчества часто бывают по акции. Посмотри, нет ли там скидки «вторая за полцены»."},
+  duo:{emoji:"💑",title:"Свидание за столом",
+    text:"Малыш спит, телефоны убраны, вы вдвоём. Начинается битва. Любовь любовью, а победа важнее.",
+    items:[
+      {name:"Jaipur",note:"Торговля на рынке в Индии. Быстро, красиво, азартно.",q:"Jaipur"},
+      {name:"Patchwork",note:"Шьёте лоскутное одеяло на скорость. Звучит мирно, но это не так.",q:"Patchwork board game"},
+      {name:"Codenames Duet",note:"Здесь вы в одной команде. Полезно для брака 😄",q:"Codenames Duet"}],
+    tip:"🎁 Игры для двоих обычно компактные и недорогие. Идеально для зимних вечеров."},
+  family:{emoji:"👨‍👩‍👧",title:"Праздники с роднёй",
+    text:"Игра для всех возрастов, от бабушки до гостей, которые зашли «на минутку». Правила за минуту, смех на весь вечер. А через пару лет и малыш присоединится.",
+    items:[
+      {name:"Spot It! / Dobble",note:"Кто первый найдёт картинку? Простая, быстрая, подходит всем.",q:"Spot It"},
+      {name:"Sushi Go!",note:"Милые суши и простые правила. Затягивает всех.",q:"Sushi Go"},
+      {name:"Sleeping Queens",note:"Сказочная карточная игра, придумана шестилетней девочкой.",q:"Sleeping Queens"}],
+    tip:"🎁 Маленькие карточные игры недорогие. Можно взять две и устроить турнир."},
+  party:{emoji:"👯‍♀️",title:"Девичник с хохотом",
+    text:"Подруги, вино (или чай, мы не осуждаем) и игра, после которой у всех болят щёки от смеха.",
+    items:[
+      {name:"Codenames",note:"Игра в слова и ассоциации. Споры гарантированы.",q:"Codenames"},
+      {name:"Exploding Kittens",note:"Взрывающиеся котята. Глупо, быстро и очень смешно.",q:"Exploding Kittens"},
+      {name:"Taco Cat Goat Cheese Pizza",note:"Хлопаешь по картам и орёшь. Терапия.",q:"Taco Cat Goat Cheese Pizza"}],
+    tip:"🎁 Карточные игры для компании обычно недорогие, так что можно взять ещё одну на запас."}
+};
+
+const AESTHETIC = {
+  minimal:{label:"скандинавский уют",line:"Ищи светлые, однотонные вещи из натуральных материалов: лён, керамика, дерево.",q:"ceramic"},
+  floral:{label:"цветочный винтаж",line:"Ищи цветочные узоры, пастельные цвета и всё, что похоже на бабушкин сад.",q:"floral"},
+  dark:{label:"тёмный уют",line:"Ищи глубокие цвета: бордо, тёмно-зелёный, золото. Ароматы дерева и старых книг.",q:"dark academia"},
+  festive:{label:"вечное Рождество",line:"Ищи красное, золотое и всё, что светится. Тебе можно, сейчас декабрь.",q:"christmas decor"}
+};
+
+/* ---------- ЛОГИКА ---------- */
+let flow=[], idx=0, route={}, score={}, tags={};
+
+function show(id){
+  ["start","quiz","reveal","result"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function add(obj){ for(const k in obj) score[k]=(score[k]||0)+obj[k]; }
+function pick(keys){ return keys.reduce((a,b)=>(score[b]||0)>(score[a]||0)?b:a); }
+
+function begin(){
+  flow=[...ROUTER]; idx=0; score={}; tags={}; route=null;
+  show("quiz"); render();
+}
+
+function render(){
+  const total = ROUTER.length + (route ? BRANCH[route].length : 3);
+  const Q = flow[idx];
+  document.getElementById("bar").style.width = (idx/total*100)+"%";
+  document.getElementById("step").textContent = "Вопрос "+(idx+1)+" из "+total;
+  document.getElementById("stepIcon").textContent = ["🎄","⭐","🦌","🍪","🧦","🔔","❄️"][idx%7];
+  document.getElementById("q").textContent = Q.q;
+  document.getElementById("hint").textContent = Q.hint || "";
+  const box=document.getElementById("opts"); box.innerHTML="";
+  Q.a.forEach(([e,label,eff,tag])=>{
+    const b=document.createElement("button"); b.className="opt";
+    b.innerHTML=`<span class="e">${e}</span><span>${label}</span>`;
+    b.onclick=()=>{
+      b.classList.add("picked");
+      add(eff); if(tag) tags[idx]=tag;
+      setTimeout(next,220);
+    };
+    box.appendChild(b);
+  });
+}
+
+function next(){
+  idx++;
+  if(idx===ROUTER.length && !route){
+    route = pick(["books","home","play"]);
+    flow = flow.concat(BRANCH[route]);
+  }
+  if(idx<flow.length) render(); else { show("reveal"); }
+}
+
+function openGift(){
+  const g=document.getElementById("gift"); g.classList.add("open");
+  confetti();
+  setTimeout(()=>{ g.classList.remove("open"); buildResult(); show("result"); },500);
+}
+
+function itemHTML(it){
+  return `<a class="item" href="${S(it.q)}" target="_blank" rel="noopener">
+    <b>${it.name}</b><span>${it.note}</span><em>Смотреть на indigo.ca →</em></a>`;
+}
+
+function buildResult(){
+  let key, extra="";
+  const allTags = Object.values(tags);
+  if(route==="books"){
+    key = pick(["romance","thriller","saga","fantasy","cozy","self","business","science","memoir"]);
+    const pace = allTags.find(t=>["short","weekend","long"].includes(t)) || "weekend";
+    extra = `<div class="tip">📖 ${BOOK_EXTRA[pace]}</div>
+      <div class="section">К книге в пару</div>
+      ${BOOK_ADDONS.map(a=>`<a class="item" href="${S(a.q)}" target="_blank" rel="noopener"><b>${a.name}</b><em>Смотреть на indigo.ca →</em></a>`).join("")}`;
+  } else if(route==="home"){
+    key = pick(["light","warm","paper","taste"]);
+    const aes = AESTHETIC[allTags.find(t=>AESTHETIC[t]) || "festive"];
+    extra = `<div class="tip">🎨 Твой стиль: <b>${aes.label}</b>. ${aes.line}</div>
+      <a class="item" href="${S(aes.q)}" target="_blank" rel="noopener"><b>Всё в твоём стиле</b><span>Подборка на indigo.ca</span><em>Смотреть на indigo.ca →</em></a>`;
+  } else {
+    key = pick(["build","craft","duo","family","party"]);
+  }
+  const r = RESULTS[key];
+  document.getElementById("r-emoji").textContent = r.emoji;
+  document.getElementById("r-title").textContent = r.title;
+  document.getElementById("r-text").textContent = r.text;
+  document.getElementById("r-items").innerHTML = r.items.map(itemHTML).join("");
+  document.getElementById("r-extra").innerHTML = extra;
+  document.getElementById("r-tip").textContent = r.tip;
+}
+
+function restart(){ show("start"); }
+
+/* ---------- снег и конфетти ---------- */
+(function snow(){
+  const box=document.getElementById("snow"), n=window.innerWidth<500?28:45;
+  for(let i=0;i<n;i++){
+    const f=document.createElement("div"); f.className="flake"; f.textContent=Math.random()<.5?"❄":"•";
+    f.style.left=Math.random()*100+"vw";
+    f.style.fontSize=(6+Math.random()*12)+"px";
+    f.style.animationDuration=(7+Math.random()*10)+"s";
+    f.style.animationDelay=(-Math.random()*15)+"s";
+    f.style.opacity=.3+Math.random()*.6;
+    box.appendChild(f);
+  }
+})();
+function confetti(){
+  const colors=["#b3261e","#c9a24a","#1f5c46","#ffffff","#ff5a4e"];
+  for(let i=0;i<70;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=colors[i%colors.length];
+    c.style.animationDelay=(Math.random()*.4)+"s";
+    c.style.borderRadius=Math.random()<.5?"50%":"2px";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3000);
+  }
+}
+</script>
+</body>
+</html>
